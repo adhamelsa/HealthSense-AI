@@ -22,6 +22,39 @@ st.set_page_config(
 
 
 # =========================================================
+# CUSTOM STYLING
+# =========================================================
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetric"] {
+        background-color: #EEF3F3;
+        border-radius: 10px;
+        padding: 14px 16px;
+        border: 1px solid #DCE6E6;
+    }
+    [data-testid="stMetricLabel"] {
+        color: #4A5A66;
+    }
+    .stButton > button {
+        background-color: #0F6E6A;
+        color: #FFFFFF;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+    }
+    .stButton > button:hover {
+        background-color: #0C5A57;
+        color: #FFFFFF;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+
+# =========================================================
 # LOAD MODEL (CACHED)
 # =========================================================
 
