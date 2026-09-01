@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+import json
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -40,6 +41,23 @@ try:
 except Exception as e:
     st.error(f"❌ Could not load the model: {e}")
     st.stop()
+
+
+# =========================================================
+# LOAD SAVED EVALUATION METRICS (CACHED)
+# =========================================================
+
+METRICS_PATH = os.path.join(
+    os.path.dirname(__file__),
+    "data",
+    "metrics.json"
+)
+
+
+@st.cache_data(show_spinner=False)
+def load_metrics(path):
+    with open(path, "r") as f:
+        return json.load(f)
 
 
 # =========================================================
@@ -771,6 +789,19 @@ elif page == "📊 Model Performance":
 
 
     # =====================================================
+    # LOAD METRICS
+    # =====================================================
+
+    try:
+        metrics = load_metrics(METRICS_PATH)
+    except Exception as e:
+        st.error(
+            f"❌ Could not load evaluation metrics: {e}"
+        )
+        st.stop()
+
+
+    # =====================================================
     # KPI CARDS
     # =====================================================
 
@@ -780,35 +811,35 @@ elif page == "📊 Model Performance":
 
         st.metric(
             "Accuracy",
-            "78.69%"
+            f"{metrics['accuracy']:.2f}%"
         )
 
     with col2:
 
         st.metric(
             "Precision",
-            "81.25%"
+            f"{metrics['precision']:.2f}%"
         )
 
     with col3:
 
         st.metric(
             "Recall",
-            "78.79%"
+            f"{metrics['recall']:.2f}%"
         )
 
     with col4:
 
         st.metric(
             "F1-Score",
-            "80.00%"
+            f"{metrics['f1_score']:.2f}%"
         )
 
     with col5:
 
         st.metric(
             "ROC-AUC",
-            "85.93%"
+            f"{metrics['roc_auc']:.2f}%"
         )
 
 
@@ -824,10 +855,7 @@ elif page == "📊 Model Performance":
     )
 
     cm = np.array(
-        [
-            [22, 6],
-            [7, 26]
-        ]
+        metrics["confusion_matrix"]
     )
 
     cm_col1, cm_col2 = st.columns(
@@ -867,17 +895,17 @@ elif page == "📊 Model Performance":
 
         st.metric(
             "Correct Predictions",
-            "48"
+            metrics["correct_predictions"]
         )
 
         st.metric(
             "Incorrect Predictions",
-            "13"
+            metrics["incorrect_predictions"]
         )
 
         st.metric(
             "Test Samples",
-            "61"
+            metrics["test_samples"]
         )
 
 
