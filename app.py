@@ -2,7 +2,6 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
-import json
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -22,40 +21,7 @@ st.set_page_config(
 
 
 # =========================================================
-# CUSTOM STYLING
-# =========================================================
-
-st.markdown(
-    """
-    <style>
-    [data-testid="stMetric"] {
-        background-color: #EEF3F3;
-        border-radius: 10px;
-        padding: 14px 16px;
-        border: 1px solid #DCE6E6;
-    }
-    [data-testid="stMetricLabel"] {
-        color: #4A5A66;
-    }
-    .stButton > button {
-        background-color: #0F6E6A;
-        color: #FFFFFF;
-        border-radius: 8px;
-        border: none;
-        font-weight: 600;
-    }
-    .stButton > button:hover {
-        background-color: #0C5A57;
-        color: #FFFFFF;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True
-)
-
-
-# =========================================================
-# LOAD MODEL (CACHED)
+# LOAD MODEL
 # =========================================================
 
 MODEL_PATH = os.path.join(
@@ -63,34 +29,11 @@ MODEL_PATH = os.path.join(
     "best_heart_model.pkl"
 )
 
-
-@st.cache_resource(show_spinner="Loading model...")
-def load_model(path):
-    return joblib.load(path)
-
-
 try:
-    model = load_model(MODEL_PATH)
+    model = joblib.load(MODEL_PATH)
 except Exception as e:
     st.error(f"❌ Could not load the model: {e}")
     st.stop()
-
-
-# =========================================================
-# LOAD SAVED EVALUATION METRICS (CACHED)
-# =========================================================
-
-METRICS_PATH = os.path.join(
-    os.path.dirname(__file__),
-    "data",
-    "metrics.json"
-)
-
-
-@st.cache_data(show_spinner=False)
-def load_metrics(path):
-    with open(path, "r") as f:
-        return json.load(f)
 
 
 # =========================================================
@@ -238,13 +181,7 @@ if page == "🏠 Prediction":
 
         cp = st.selectbox(
             "Chest Pain Type",
-            [0, 1, 2, 3],
-            format_func=lambda x: {
-                0: "Typical Angina",
-                1: "Atypical Angina",
-                2: "Non-Anginal Pain",
-                3: "Asymptomatic"
-            }[x]
+            [0, 1, 2, 3]
         )
 
     st.divider()
@@ -307,12 +244,7 @@ if page == "🏠 Prediction":
 
         restecg = st.selectbox(
             "Resting ECG",
-            [0, 1, 2],
-            format_func=lambda x: {
-                0: "Normal",
-                1: "ST-T Wave Abnormality",
-                2: "Left Ventricular Hypertrophy"
-            }[x]
+            [0, 1, 2]
         )
 
     with col3:
@@ -328,12 +260,7 @@ if page == "🏠 Prediction":
 
         slope = st.selectbox(
             "ST Slope",
-            [0, 1, 2],
-            format_func=lambda x: {
-                0: "Upsloping",
-                1: "Flat",
-                2: "Downsloping"
-            }[x]
+            [0, 1, 2]
         )
 
     col1, col2, col3 = st.columns(3)
@@ -359,13 +286,7 @@ if page == "🏠 Prediction":
 
         thal = st.selectbox(
             "Thal",
-            [0, 1, 2, 3],
-            format_func=lambda x: {
-                0: "Unknown",
-                1: "Normal",
-                2: "Fixed Defect",
-                3: "Reversible Defect"
-            }[x]
+            [0, 1, 2, 3]
         )
 
     st.divider()
@@ -844,19 +765,6 @@ elif page == "📊 Model Performance":
 
 
     # =====================================================
-    # LOAD METRICS
-    # =====================================================
-
-    try:
-        metrics = load_metrics(METRICS_PATH)
-    except Exception as e:
-        st.error(
-            f"❌ Could not load evaluation metrics: {e}"
-        )
-        st.stop()
-
-
-    # =====================================================
     # KPI CARDS
     # =====================================================
 
@@ -866,35 +774,35 @@ elif page == "📊 Model Performance":
 
         st.metric(
             "Accuracy",
-            f"{metrics['accuracy']:.2f}%"
+            "78.69%"
         )
 
     with col2:
 
         st.metric(
             "Precision",
-            f"{metrics['precision']:.2f}%"
+            "81.25%"
         )
 
     with col3:
 
         st.metric(
             "Recall",
-            f"{metrics['recall']:.2f}%"
+            "78.79%"
         )
 
     with col4:
 
         st.metric(
             "F1-Score",
-            f"{metrics['f1_score']:.2f}%"
+            "80.00%"
         )
 
     with col5:
 
         st.metric(
             "ROC-AUC",
-            f"{metrics['roc_auc']:.2f}%"
+            "85.93%"
         )
 
 
@@ -910,7 +818,10 @@ elif page == "📊 Model Performance":
     )
 
     cm = np.array(
-        metrics["confusion_matrix"]
+        [
+            [22, 6],
+            [7, 26]
+        ]
     )
 
     cm_col1, cm_col2 = st.columns(
@@ -950,17 +861,17 @@ elif page == "📊 Model Performance":
 
         st.metric(
             "Correct Predictions",
-            metrics["correct_predictions"]
+            "48"
         )
 
         st.metric(
             "Incorrect Predictions",
-            metrics["incorrect_predictions"]
+            "13"
         )
 
         st.metric(
             "Test Samples",
-            metrics["test_samples"]
+            "61"
         )
 
 
