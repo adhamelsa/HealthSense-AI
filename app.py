@@ -205,7 +205,13 @@ if page == "🏠 Prediction":
 
         cp = st.selectbox(
             "Chest Pain Type",
-            [0, 1, 2, 3]
+            [0, 1, 2, 3],
+            format_func=lambda x: {
+                0: "Typical Angina",
+                1: "Atypical Angina",
+                2: "Non-Anginal Pain",
+                3: "Asymptomatic"
+            }[x]
         )
 
     st.divider()
@@ -268,7 +274,12 @@ if page == "🏠 Prediction":
 
         restecg = st.selectbox(
             "Resting ECG",
-            [0, 1, 2]
+            [0, 1, 2],
+            format_func=lambda x: {
+                0: "Normal",
+                1: "ST-T Wave Abnormality",
+                2: "Left Ventricular Hypertrophy"
+            }[x]
         )
 
     with col3:
@@ -284,7 +295,12 @@ if page == "🏠 Prediction":
 
         slope = st.selectbox(
             "ST Slope",
-            [0, 1, 2]
+            [0, 1, 2],
+            format_func=lambda x: {
+                0: "Upsloping",
+                1: "Flat",
+                2: "Downsloping"
+            }[x]
         )
 
     col1, col2, col3 = st.columns(3)
@@ -310,7 +326,13 @@ if page == "🏠 Prediction":
 
         thal = st.selectbox(
             "Thal",
-            [0, 1, 2, 3]
+            [0, 1, 2, 3],
+            format_func=lambda x: {
+                0: "Unknown",
+                1: "Normal",
+                2: "Fixed Defect",
+                3: "Reversible Defect"
+            }[x]
         )
 
     st.divider()
