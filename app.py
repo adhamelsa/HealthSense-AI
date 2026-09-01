@@ -21,7 +21,7 @@ st.set_page_config(
 
 
 # =========================================================
-# LOAD MODEL
+# LOAD MODEL (CACHED)
 # =========================================================
 
 MODEL_PATH = os.path.join(
@@ -29,8 +29,14 @@ MODEL_PATH = os.path.join(
     "best_heart_model.pkl"
 )
 
+
+@st.cache_resource(show_spinner="Loading model...")
+def load_model(path):
+    return joblib.load(path)
+
+
 try:
-    model = joblib.load(MODEL_PATH)
+    model = load_model(MODEL_PATH)
 except Exception as e:
     st.error(f"❌ Could not load the model: {e}")
     st.stop()
